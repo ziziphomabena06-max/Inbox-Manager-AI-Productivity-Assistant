@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inbox Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal: #1C1A20;
+    --charcoal-2: #26232B;
+    --panel: #2E2A34;
+    --pink: #E8A0B7;
+    --pink-dim: #B97A8C;
+    --amber: #D9A441;
+    --text: #F3EFEF;
+    --text-dim: #A79FAA;
+    --line: #3C3742;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background: var(--charcoal);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+  }
+  h1,h2,h3, .display{ font-family: 'Sora', sans-serif; }
+
+  .app{
+    display:flex;
+    height:100vh;
+    max-width:1100px;
+    margin:0 auto;
+    border-left:1px solid var(--line);
+    border-right:1px solid var(--line);
+  }
+
+  /* ---- Rail ---- */
+  .rail{
+    width:230px;
+    flex-shrink:0;
+    background: var(--charcoal-2);
+    border-right:1px solid var(--line);
+    padding:22px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:6px;
+  }
+  .led{
+    width:9px; height:9px; border-radius:50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+    animation: pulse 2.4s ease-in-out infinite;
+    flex-shrink:0;
+  }
+  .led.thinking{ background: var(--pink); box-shadow: 0 0 10px var(--pink); animation: pulse 0.9s ease-in-out infinite; }
+  @keyframes pulse{
+    0%,100%{ opacity:1; }
+    50%{ opacity:0.35; }
+  }
+  .brand-title{
+    font-size:17px; font-weight:700; letter-spacing:0.2px;
+  }
+  .brand-sub{
+    font-size:11px; color:var(--text-dim); margin-top:2px;
+  }
+
+  .rail-label{
+    font-size:11px; text-transform:uppercase; letter-spacing:1px;
+    color: var(--text-dim); margin: 8px 0 2px;
+  }
+  .switch-btn{
+    display:flex; align-items:center; gap:10px;
+    background: var(--panel);
+    border:1px solid var(--line);
+    color: var(--text);
+    padding:10px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:13.5px;
+    font-family:'Inter', sans-serif;
+    text-align:left;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .switch-btn:hover{ border-color: var(--pink-dim); background:#332E3B; }
+  .switch-btn .dot{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--text-dim);
+    flex-shrink:0;
+  }
+  .switch-btn.email .dot{ background: var(--pink); }
+  .switch-btn.plan .dot{ background: var(--amber); }
+  .switch-btn.chat .dot{ background: #8FBF9F; }
+
+  .rail-footer{
+    margin-top:auto;
+    font-size:10.5px;
+    color: var(--text-dim);
+    line-height:1.5;
+    border-top:1px solid var(--line);
+    padding-top:12px;
+  }
+
+  /* ---- Main ---- */
+  .main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+  .thread{
+    flex:1;
+    overflow-y:auto;
+    padding:26px 28px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .msg{
+    max-width:78%;
+    padding:12px 15px;
+    border-radius: var(--radius);
+    font-size:14px;
+    line-height:1.55;
+    white-space:pre-wrap;
+    position:relative;
+  }
+  .msg.user{
+    align-self:flex-end;
+    background: var(--pink);
+    color: #241820;
+    border-bottom-right-radius:4px;
+    font-weight:500;
+  }
+  .msg.assistant{
+    align-self:flex-start;
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-bottom-left-radius:4px;
+  }
+  .msg.assistant b{ color: var(--pink); }
+  .tag{
+    display:inline-block;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color: var(--amber);
+    border:1px solid var(--amber);
+    border-radius:20px;
+    padding:2px 8px;
+    margin-bottom:8px;
+  }
+  .tag.email{ color:var(--pink); border-color:var(--pink); }
+  .tag.plan{ color:var(--amber); border-color:var(--amber); }
+
+  .welcome{
+    align-self:center;
+    text-align:center;
+    color: var(--text-dim);
+    max-width:420px;
+    margin-top:40px;
+    font-size:13.5px;
+    line-height:1.6;
+  }
+  .welcome .display{ color:var(--text); font-size:20px; margin-bottom:8px; }
+
+  .chips{
+    display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:16px;
+  }
+  .chip{
+    background: var(--panel);
+    border:1px solid var(--line);
+    color: var(--text);
+    padding:7px 12px;
+    border-radius:20px;
+    font-size:12.5px;
+    cursor:pointer;
+  }
+  .chip:hover{ border-color: var(--pink-dim); }
+
+  /* ---- Composer ---- */
+  .composer-wrap{
+    border-top:1px solid var(--line);
+    padding:16px 20px 20px;
+    background: var(--charcoal-2);
+  }
+  .mode-strip{
+    display:flex; gap:6px; margin-bottom:10px;
+  }
+  .mode-pill{
+    font-size:11px;
+    padding:5px 10px;
+    border-radius:20px;
+    background: var(--panel);
+    border:1px solid var(--line);
+    color: var(--text-dim);
+    cursor:pointer;
+  }
+  .mode-pill.active{
+    color: var(--charcoal);
+    background: var(--pink);
+    border-color: var(--pink);
+    font-weight:600;
+  }
+  .composer{
+    display:flex;
+    gap:10px;
+    align-items:flex-end;
+  }
+  textarea{
+    flex:1;
+    resize:none;
+    background: var(--panel);
+    border:1px solid var(--line);
+    color: var(--text);
+    border-radius:12px;
+    padding:12px 14px;
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    line-height:1.4;
+    min-height:44px;
+    max-height:140px;
+  }
+  textarea:focus{ outline:none; border-color: var(--pink-dim); }
+  button.send{
+    background: var(--pink);
+    color: #241820;
+    border:none;
+    border-radius:12px;
+    padding:0 18px;
+    height:44px;
+    font-weight:700;
+    font-size:13.5px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  button.send:disabled{ opacity:0.5; cursor:default; }
+  button.send:hover:not(:disabled){ background:#f0b3c7; }
+
+  .hint{
+    font-size:10.5px;
+    color: var(--text-dim);
+    margin-top:8px;
+    text-align:center;
+  }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-thumb{ background: var(--line); border-radius:4px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="rail">
+    <div class="brand">
+      <div class="led" id="statusLed"></div>
+      <div>
+        <div class="brand-title">Inbox Manager</div>
+        <div class="brand-sub">AI Productivity Assistant</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="rail-label">Quick actions</div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+        <button class="switch-btn email" onclick="quickAction('email')"><span class="dot"></span> Draft an email</button>
+        <button class="switch-btn plan" onclick="quickAction('plan')"><span class="dot"></span> Plan my day</button>
+        <button class="switch-btn chat" onclick="quickAction('chat')"><span class="dot"></span> Just ask something</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="rail-label">Email tone</div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+        <button class="switch-btn" onclick="setTone('formal')" id="tone-formal"><span class="dot"></span> Formal</button>
+        <button class="switch-btn" onclick="setTone('informal')" id="tone-informal"><span class="dot"></span> Informal</button>
+        <button class="switch-btn" onclick="setTone('persuasive')" id="tone-persuasive"><span class="dot"></span> Persuasive</button>
+      </div>
+    </div>
+
+    <div class="rail-footer">
+      Built for the CAPACITI AI Productivity Assistant project. Outputs are AI-generated — review before sending or acting on them.
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="thread" id="thread">
+      <div class="welcome" id="welcomeBlock">
+        <div class="display">What's on your plate today?</div>
+        Ask me to draft an email, plan out your day, or just talk through what you're dealing with.
+        <div class="chips">
+          <div class="chip" onclick="prefill('Write an email to my manager letting them know I need an extra day on the client report, and explain why.')">✉️ Email to my manager</div>
+          <div class="chip" onclick="prefill('Plan my day: I have a client call at 10am, a report due by 5pm, need to reply to 6 emails, and want to fit in a lunch break.')">🗓️ Plan my day</div>
+          <div class="chip" onclick="prefill('Summarize what a good follow-up email after a job interview should include.')">💬 Ask a question</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="mode-strip">
+        <div class="mode-pill" id="pill-client" onclick="setAudience('client')">Audience: Client</div>
+        <div class="mode-pill" id="pill-manager" onclick="setAudience('manager')">Audience: Manager</div>
+        <div class="mode-pill" id="pill-team" onclick="setAudience('team')">Audience: Team</div>
+      </div>
+      <div class="composer">
+        <textarea id="input" placeholder="Type a request... e.g. 'draft a follow-up email to a client who hasn't paid an invoice'" rows="1" onkeydown="handleKey(event)"></textarea>
+        <button class="send" id="sendBtn" onclick="sendMessage()">Send</button>
+      </div>
+      <div class="hint">Tone and audience settings apply to email drafts only.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let history = [];
+let currentTone = 'formal';
+let currentAudience = 'manager';
+let isLoading = false;
+
+// ⚠️ Paste your own Groq API key below. Anyone who opens this file or views
+// its source can read this key — keep this file private, don't publish or
+// share it with this key embedded.
+const groqApiKey = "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";
+
+function setTone(t){
+  currentTone = t;
+  ['formal','informal','persuasive'].forEach(x=>{
+    document.getElementById('tone-'+x).style.borderColor = (x===t) ? 'var(--pink)' : 'var(--line)';
+    document.getElementById('tone-'+x).style.background = (x===t) ? '#3A2E35' : 'var(--panel)';
+  });
+}
+function setAudience(a){
+  currentAudience = a;
+  ['client','manager','team'].forEach(x=>{
+    document.getElementById('pill-'+x).classList.toggle('active', x===a);
+  });
+}
+setTone('formal');
+setAudience('manager');
+
+function quickAction(type){
+  const input = document.getElementById('input');
+  if(type==='email'){ input.placeholder = "Describe the email you need — who it's to and what it's about..."; input.focus(); }
+  if(type==='plan'){ input.placeholder = "List what's on your schedule and any deadlines..."; input.focus(); }
+  if(type==='chat'){ input.placeholder = "Ask me anything about your workday..."; input.focus(); }
+}
+function prefill(text){
+  document.getElementById('input').value = text;
+  document.getElementById('input').focus();
+}
+function handleKey(e){
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function escapeHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function renderMarkdownLite(text){
+  let t = escapeHtml(text);
+  t = t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  t = t.replace(/^- (.+)$/gm, '&nbsp;&nbsp;• $1');
+  return t;
+}
+
+function addMessage(role, text, tag){
+  document.getElementById('welcomeBlock')?.remove();
+  const thread = document.getElementById('thread');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  let inner = '';
+  if(tag){
+    inner += '<div class="tag ' + tag + '">' + tag + '</div><br/>';
+  }
+  inner += role === 'assistant' ? renderMarkdownLite(text) : escapeHtml(text);
+  div.innerHTML = inner;
+  thread.appendChild(div);
+  thread.scrollTop = thread.scrollHeight;
+  return div;
+}
+
+function setLoading(state){
+  isLoading = state;
+  document.getElementById('sendBtn').disabled = state;
+  document.getElementById('statusLed').classList.toggle('thinking', state);
+}
+
+const SYSTEM_PROMPT = `You are the AI engine inside "Inbox Manager", a workplace productivity assistant with three capabilities:
+
+1. SMART EMAIL GENERATOR — when the user asks you to draft, write, or reply to an email, write a complete, ready-to-send email (subject line + body). Use the tone "{{TONE}}" and write it for a "{{AUDIENCE}}" audience. Sign off generically (e.g. "Best regards,") unless the user gives a name. Begin your reply with the single line "EMAIL DRAFT" on its own, then the email.
+
+2. AI TASK PLANNER — when the user describes their tasks, schedule, or asks you to plan their day/week, produce a prioritized, time-blocked plan. Order items by urgency and importance, and briefly note WHY something is prioritized where it is. Begin your reply with the single line "TASK PLAN" on its own, then the plan as a clean list with time blocks.
+
+3. GENERAL CHAT — for anything else (questions, advice, clarifications), answer conversationally and concisely as a helpful workplace assistant. Do not use a header line for this mode.
+
+Rules:
+- Pick exactly one mode per reply based on what the user is actually asking for.
+- Never fabricate specific facts (names, invoice numbers, dates) the user hasn't given you — use clear placeholders like [Client Name] instead.
+- Keep responses focused and practical; avoid filler.
+- If a request could produce biased, misleading, or inappropriate content, say so briefly instead of generating it.`;
+
+const GROQ_MODEL = "openai/gpt-oss-120b";
+
+async function sendMessage(){
+  const input = document.getElementById('input');
+  const text = input.value.trim();
+  if(!text || isLoading) return;
+
+  if(!groqApiKey || groqApiKey === "PASTE_YOUR_GROQ_API_KEY_HERE"){
+    addMessage('assistant', "No Groq API key is set. Open this file's source, find the line starting with \"const groqApiKey\", and paste your key in there, then reload the page.");
+    return;
+  }
+
+  addMessage('user', text);
+  history.push({role:'user', content:text});
+  input.value = '';
+  setLoading(true);
+
+  const sys = SYSTEM_PROMPT
+    .replace('{{TONE}}', currentTone)
+    .replace('{{AUDIENCE}}', currentAudience);
+
+  try{
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + groqApiKey
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        max_tokens: 1000,
+        messages: [
+          { role: "system", content: sys },
+          ...history
+        ]
+      })
+    });
+
+    if(!response.ok){
+      const errData = await response.json().catch(() => null);
+      const msg = errData?.error?.message || ("Request failed with status " + response.status);
+      throw new Error(msg);
+    }
+
+    const data = await response.json();
+    const rawReply = data.choices?.[0]?.message?.content || "Sorry, I couldn't generate a response.";
+    let reply = rawReply;
+
+    let tag = null;
+    if(reply.trim().startsWith('EMAIL DRAFT')){ tag='email'; reply = reply.replace('EMAIL DRAFT','').trim(); }
+    else if(reply.trim().startsWith('TASK PLAN')){ tag='plan'; reply = reply.replace('TASK PLAN','').trim(); }
+
+    addMessage('assistant', reply, tag);
+    history.push({role:'assistant', content: rawReply});
+  }catch(err){
+    addMessage('assistant', "Something went wrong reaching Groq: " + err.message);
+    console.error(err);
+  }finally{
+    setLoading(false);
+  }
+}
+</script>
+
+</body>
+</html>
